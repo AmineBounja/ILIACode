@@ -9,7 +9,7 @@ FIN = 151645
 LEXIQUE = set(Path(__file__).with_name("lexique.txt").read_text(encoding="utf-8").split())
 
 
-def lire_reglages(chemin="../seance7/reglages.json"):
+def lire_reglages(chemin="../../seance7/reglages.json"):
     with open(chemin, encoding="utf-8") as fichier:
         return json.load(fichier)
 
