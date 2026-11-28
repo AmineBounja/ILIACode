@@ -58,7 +58,7 @@ def surprises(modele, texte):
 if __name__ == "__main__":
     modele = sys.argv[1]
     jeu = json.load(open("jeu_test.json", encoding="utf-8"))
-    with ThreadPoolExecutor(len(jeu)) as lot:
+    with ThreadPoolExecutor(max_workers=4) as lot:
         sorties = list(lot.map(lambda d: demander(d["demande"], d["type"], modele), jeu))
 
     for d, (texte, arrete) in zip(jeu, sorties):
