@@ -1,11 +1,13 @@
-
 """Affinage LoRA de Qwen2.5-Coder-7B (base ou Instruct).
 
-Configuration optimisée :
-  - LoRA r=32 sur attention + MLP
-  - 3 époques, lr 5e-5, scheduler cosine avec warmup
-  - perte calculée seulement sur la réponse
-  - apprentissage des tokens de fin de séquence
+Usage : python affiner.py <dossier_modele> <dossier_adaptateur> [epoques]
+
+Changements par rapport à la version r=8 / q_proj+v_proj / 2 époques :
+  - LoRA r=16 sur toutes les couches linéaires (attention + MLP)
+  - 3 époques, lr 2e-4, scheduler cosine avec warmup
+  - perte calculée seulement sur la réponse (la demande est masquée)
+  - fin de séquence apprise : <|im_end|> puis <|endoftext|> si le modèle
+    de base n'a pas <|im_end|> comme EOS (corrige « SANS ARRÊT »)
 """
 import json
 import math
@@ -17,15 +19,15 @@ from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # ---------------------------------------------------------------- réglages
-RANG = 32
-ALPHA = 64
-DROPOUT = 0.10
+RANG = 16                 # vLLM accepte 16 par défaut ; pour 32 : --max-lora-rank 32
+ALPHA = 2 * RANG
+DROPOUT = 0.05
 CIBLES = ["q_proj", "k_proj", "v_proj", "o_proj",
           "gate_proj", "up_proj", "down_proj"]
-LR = 5e-5
+LR = 2e-4
 EPOQUES = 3
-TAILLE_LOT = 2
-ACCUMULATION = 4
+TAILLE_LOT = 4
+ACCUMULATION = 2          # lot effectif = 8
 LONGUEUR_MAX = 1024
 GRAINE = 0
 
@@ -43,6 +45,7 @@ if tok.pad_token is None:
     tok.pad_token = "<|endoftext|>"
 
 FIN_TOUR = "<|im_end|>"
+# Base : eos = <|endoftext|> ; Instruct : eos = <|im_end|> (pas de doublon)
 FIN_EXTRA = "" if tok.eos_token == FIN_TOUR else tok.eos_token
 
 paires = json.load(open("paires.json", encoding="utf-8"))
@@ -86,7 +89,7 @@ modele.enable_input_require_grads()
 config = LoraConfig(r=RANG, lora_alpha=ALPHA, lora_dropout=DROPOUT,
                     target_modules=CIBLES, task_type="CAUSAL_LM")
 modele = get_peft_model(modele, config)
-for p in modele.parameters():
+for p in modele.parameters():          # adaptateur en float32 (stabilité)
     if p.requires_grad:
         p.data = p.data.float()
 
