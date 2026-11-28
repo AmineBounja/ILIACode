@@ -1,158 +1,96 @@
-"""Affinage LoRA de Qwen2.5-Coder-7B (base ou Instruct).
-
-Usage : python affiner.py <dossier_modele> <dossier_adaptateur> [epoques]
-
-Changements par rapport à la version r=8 / q_proj+v_proj / 2 époques :
-  - LoRA r=16 sur toutes les couches linéaires (attention + MLP)
-  - 3 époques, lr 2e-4, scheduler cosine avec warmup
-  - perte calculée seulement sur la réponse (la demande est masquée)
-  - fin de séquence apprise : <|im_end|> puis <|endoftext|> si le modèle
-    de base n'a pas <|im_end|> comme EOS (corrige « SANS ARRÊT »)
-  - un exemple trop long pour LONGUEUR_MAX est écarté (jamais tronqué : une
-    réponse coupée perdrait son <|im_end|> et réapprendrait à ne pas s'arrêter)
-  - cache désactivé pendant l'entraînement (gradient checkpointing), suivi de
-    la perte toutes les 50 mises à jour
 """
+Fine-tuning LoRA de Qwen2.5-Coder-7B (Base ou Instruct).
+
+Usage :
+    python affiner_ameliore.py <dossier_modele> <dossier_adaptateur> [epoques]
+
+Exemple :
+    python affiner_ameliore.py ./Qwen2.5-Coder-7B ./adaptateur_qwen 3
+
+Le script sépare paires.json en entraînement/validation, ne tronque pas
+les réponses, masque la demande dans la loss, utilise LoRA, accumulation
+de gradients, warmup/cosinus et sauvegarde le meilleur adaptateur.
+"""
+
 import json
 import math
 import random
 import sys
+from pathlib import Path
 
 import torch
 from peft import LoraConfig, get_peft_model
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    get_cosine_schedule_with_warmup,
+)
 
-# ---------------------------------------------------------------- réglages
-RANG = 16                 # vLLM accepte 16 par défaut ; pour 32 : --max-lora-rank 32
-ALPHA = 2 * RANG
+# ------------------------------ Réglages ------------------------------
+
+GRAINE = 42
+RANG = 16
+ALPHA = 32
 DROPOUT = 0.05
-CIBLES = ["q_proj", "k_proj", "v_proj", "o_proj",
-          "gate_proj", "up_proj", "down_proj"]
-LR = 2e-4
+
+CIBLES = [
+    "q_proj", "k_proj", "v_proj", "o_proj",
+    "gate_proj", "up_proj", "down_proj",
+]
+
+LR = 1e-4
 EPOQUES = 3
-TAILLE_LOT = 4
-ACCUMULATION = 2          # lot effectif = 8
+TAILLE_LOT = 1
+ACCUMULATION = 8
 LONGUEUR_MAX = 1024
-GRAINE = 0
+TAUX_VALIDATION = 0.10
+WARMUP_RATIO = 0.05
+MAX_GRAD_NORM = 1.0
+
+# ------------------------------ Arguments ------------------------------
+
+if len(sys.argv) < 3:
+    raise SystemExit(
+        "Usage : python affiner_ameliore.py "
+        "<dossier_modele> <dossier_adaptateur> [epoques]"
+    )
 
 modele_dir = sys.argv[1]
-sortie = sys.argv[2]
-if len(sys.argv) > 3:
+sortie = Path(sys.argv[2])
+
+if len(sys.argv) >= 4:
     EPOQUES = int(sys.argv[3])
+
+if EPOQUES < 1:
+    raise ValueError("Le nombre d'époques doit être >= 1.")
+
+if not torch.cuda.is_available():
+    raise RuntimeError("CUDA est nécessaire pour exécuter ce script.")
 
 random.seed(GRAINE)
 torch.manual_seed(GRAINE)
+torch.cuda.manual_seed_all(GRAINE)
 
-# ---------------------------------------------------------------- données
+# ------------------------------ Tokenizer ------------------------------
+
 tok = AutoTokenizer.from_pretrained(modele_dir)
-if tok.pad_token is None:
-    tok.pad_token = "<|endoftext|>"
+
+if tok.eos_token_id is None:
+    raise ValueError("Le tokenizer ne possède pas de eos_token_id.")
+
+if tok.pad_token_id is None:
+    tok.pad_token = tok.eos_token
 
 FIN_TOUR = "<|im_end|>"
-# Base : eos = <|endoftext|> ; Instruct : eos = <|im_end|> (pas de doublon)
-FIN_EXTRA = "" if tok.eos_token == FIN_TOUR else tok.eos_token
+id_fin_tour = tok.convert_tokens_to_ids(FIN_TOUR)
 
-paires = json.load(open("paires.json", encoding="utf-8"))
+if id_fin_tour is None or id_fin_tour == tok.unk_token_id:
+    raise ValueError(f"Le tokenizer ne reconnaît pas {FIN_TOUR}.")
 
+# Qwen Base utilise généralement <|endoftext|> comme EOS.
+# Qwen Instruct utilise généralement <|im_end|>.
+FIN_EXTRA = [] if tok.eos_token == FIN_TOUR else [tok.eos_token]
 
-def encoder(p):
-    demande = tok.apply_chat_template(
-        [{"role": "user", "content": p["demande"]}],
-        tokenize=False, add_generation_prompt=True)
-    reponse = p["reponse"] + FIN_TOUR + FIN_EXTRA
-    ids_demande = tok(demande, add_special_tokens=False).input_ids
-    ids_reponse = tok(reponse, add_special_tokens=False).input_ids
-    ids = (ids_demande + ids_reponse)[:LONGUEUR_MAX]
-    labels = ([-100] * len(ids_demande) + ids_reponse)[:LONGUEUR_MAX]
-    return ids, labels
+# ------------------------------ Données ------------------------------
 
-
-exemples = []
-for p in paires:
-    ids, labels = encoder(p)
-    if len(ids) < LONGUEUR_MAX:           # sinon la réponse serait coupée
-        exemples.append((ids, labels))
-print(f"{len(exemples)} exemples sur {len(paires)} "
-      f"(longueur max {max(len(x[0]) for x in exemples)} tokens)")
-
-
-def lot(indices):
-    plus_long = max(len(exemples[i][0]) for i in indices)
-    ids, labels, masque = [], [], []
-    for i in indices:
-        x, y = exemples[i]
-        pad = plus_long - len(x)
-        ids.append(x + [tok.pad_token_id] * pad)
-        labels.append(y + [-100] * pad)
-        masque.append([1] * len(x) + [0] * pad)
-    return (torch.tensor(ids).cuda(), torch.tensor(labels).cuda(),
-            torch.tensor(masque).cuda())
-
-
-# ---------------------------------------------------------------- modèle
-bf16 = torch.cuda.is_bf16_supported()
-dtype = torch.bfloat16 if bf16 else torch.float16
-modele = AutoModelForCausalLM.from_pretrained(modele_dir, dtype=dtype).cuda()
-modele.config.use_cache = False
-modele.gradient_checkpointing_enable()
-modele.enable_input_require_grads()
-
-config = LoraConfig(r=RANG, lora_alpha=ALPHA, lora_dropout=DROPOUT,
-                    target_modules=CIBLES, task_type="CAUSAL_LM")
-modele = get_peft_model(modele, config)
-for p in modele.parameters():          # adaptateur en float32 (stabilité)
-    if p.requires_grad:
-        p.data = p.data.float()
-
-n_train = sum(p.numel() for p in modele.parameters() if p.requires_grad)
-print("paramètres entraînés", n_train)
-
-# ---------------------------------------------------------------- entraînement
-params = [p for p in modele.parameters() if p.requires_grad]
-opt = torch.optim.AdamW(params, lr=LR, weight_decay=0.0)
-
-lots_par_epoque = math.ceil(len(exemples) / TAILLE_LOT)
-pas_total = max(1, EPOQUES * lots_par_epoque // ACCUMULATION)
-pas_warmup = max(1, int(0.05 * pas_total))
-
-
-def facteur_lr(pas):
-    if pas < pas_warmup:
-        return (pas + 1) / pas_warmup
-    t = (pas - pas_warmup) / max(1, pas_total - pas_warmup)
-    return 0.5 * (1 + math.cos(math.pi * t))
-
-
-scaler = torch.amp.GradScaler("cuda", enabled=not bf16)
-modele.train()
-pas = 0
-recente = []
-for epoque in range(1, EPOQUES + 1):
-    ordre = list(range(len(exemples)))
-    random.shuffle(ordre)
-    somme, nb = 0.0, 0
-    for k in range(0, len(ordre), TAILLE_LOT):
-        ids, labels, masque = lot(ordre[k:k + TAILLE_LOT])
-        with torch.autocast("cuda", dtype=dtype):
-            perte = modele(input_ids=ids, attention_mask=masque,
-                           labels=labels).loss
-        scaler.scale(perte / ACCUMULATION).backward()
-        somme += perte.item()
-        recente.append(perte.item())
-        nb += 1
-        if nb % ACCUMULATION == 0:
-            scaler.unscale_(opt)
-            torch.nn.utils.clip_grad_norm_(params, 1.0)
-            for g in opt.param_groups:
-                g["lr"] = LR * facteur_lr(pas)
-            scaler.step(opt)
-            scaler.update()
-            opt.zero_grad(set_to_none=True)
-            pas += 1
-            if pas % 50 == 0:
-                print(f"  mise à jour {pas}/{pas_total}, perte récente "
-                      f"{sum(recente[-100:]) / len(recente[-100:]):.3f}", flush=True)
-    print(f"époque {epoque}, perte moyenne {somme / nb:.3f}")
-
-modele.save_pretrained(sortie)
-print("adaptateur enregistré dans le dossier", sortie)
+fichier = Path("paires.json")
