@@ -11,18 +11,393 @@
  },
  {
   "type": "fonction",
-  "demande": "Écris la fonction moyenne_priorite(tickets) qui renvoie la moyenne des priorités des tickets, ou 0 si la liste est vide.",
-  "verification": "assert moyenne_priorite([]) == 0\nassert moyenne_priorite([{'priorite': 1}, {'priorite': 3}]) == 2"
- },
- {
-  "type": "fonction",
-  "demande": "ktb liya fonction compter_fermes(tickets) li katrje3 ch7al mn ticket l statut dyalo \"ferme\"",
-  "verification": "assert compter_fermes([]) == 0\nassert compter_fermes([{'statut': 'ferme'}, {'statut': 'ouvert'}, {'statut': 'ferme'}]) == 2"
- },
- {
-  "type": "fonction",
   "demande": "Écris la fonction minutes_en_heures(minutes) qui renvoie le nombre d'heures entières contenues dans un nombre de minutes.",
   "verification": "assert minutes_en_heures(125) == 2\nassert minutes_en_heures(59) == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris la fonction est_en_retard(ticket, jour) qui renvoie True si le ticket n'est pas fermé et que jour est strictement supérieur à ticket['echeance'].",
+  "verification": "assert est_en_retard({'statut': 'ouvert', 'echeance': 5}, 6)\nassert not est_en_retard({'statut': 'ouvert', 'echeance': 5}, 5)\nassert not est_en_retard({'statut': 'ferme', 'echeance': 5}, 9)"
+ },
+ {
+  "type": "fonction",
+  "demande": "Implémente est_palindrome(texte) : elle renvoie True si le texte se lit pareil à l'endroit et à l'envers, sans tenir compte des majuscules ni des espaces.",
+  "verification": "assert est_palindrome('Radar')\nassert est_palindrome('a man a plan a canal panama')\nassert est_palindrome('')\nassert not est_palindrome('ticket')"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris la fonction grouper_par_priorite(tickets) qui renvoie un dictionnaire associant chaque priorité à la liste des tickets de cette priorité, dans l'ordre d'origine.",
+  "verification": "a = {'id': 1, 'priorite': 2}\nb = {'id': 2, 'priorite': 1}\nc = {'id': 3, 'priorite': 2}\nassert grouper_par_priorite([a, b, c]) == {2: [a, c], 1: [b]}\nassert grouper_par_priorite([]) == {}"
+ },
+ {
+  "type": "fonction",
+  "demande": "Code la fonction retirer_etiquette(ticket, etiquette) qui supprime l'étiquette de ticket['etiquettes'] si elle s'y trouve, puis renvoie le ticket. Si l'étiquette est absente, le ticket reste inchangé.",
+  "verification": "assert retirer_etiquette({'etiquettes': ['bug', 'ui']}, 'bug')['etiquettes'] == ['ui']\nassert retirer_etiquette({'etiquettes': ['ui']}, 'bug')['etiquettes'] == ['ui']"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris la fonction est_code_postal(texte) qui renvoie True si texte est composé d'exactement 5 chiffres.",
+  "verification": "assert est_code_postal('30000')\nassert not est_code_postal('3000')\nassert not est_code_postal('300000')\nassert not est_code_postal('3000a')\nassert not est_code_postal('')"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris formater_ticket(ticket) qui renvoie la chaîne \"#<id> - <titre> [<statut>]\".",
+  "verification": "assert formater_ticket({'id': 7, 'titre': 'Panne wifi', 'statut': 'ouvert'}) == '#7 - Panne wifi [ouvert]'\nassert formater_ticket({'id': 12, 'titre': 'Bug', 'statut': 'ferme'}) == '#12 - Bug [ferme]'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris la fonction jours_entre(date_a, date_b) qui prend deux dates au format 'AAAA-MM-JJ' et renvoie le nombre de jours de date_a à date_b (négatif si date_b est avant date_a).",
+  "verification": "assert jours_entre('2026-01-01', '2026-01-31') == 30\nassert jours_entre('2026-02-01', '2026-01-01') == -31\nassert jours_entre('2026-05-05', '2026-05-05') == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris diviser_en_lots(elements, taille) qui découpe une liste en sous-listes de la taille donnée (la dernière peut être plus courte).",
+  "verification": "assert diviser_en_lots([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\nassert diviser_en_lots([], 3) == []\nassert diviser_en_lots([1, 2], 5) == [[1, 2]]"
+ },
+ {
+  "type": "fonction",
+  "demande": "Implémente total_temps_resolution(tickets) qui renvoie la somme des valeurs 'temps_resolution' des tickets, en ignorant ceux qui n'ont pas cette clé.",
+  "verification": "assert total_temps_resolution([]) == 0\nassert total_temps_resolution([{'temps_resolution': 3}, {'titre': 'x'}, {'temps_resolution': 4}]) == 7"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris normaliser_statut(statut) qui retire les espaces autour du texte, le passe en minuscules et remplace les espaces et tirets internes par des underscores (ex. ' En Cours ' devient 'en_cours').",
+  "verification": "assert normaliser_statut(' En Cours ') == 'en_cours'\nassert normaliser_statut('FERME') == 'ferme'\nassert normaliser_statut('en-attente client') == 'en_attente_client'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris tronquer_titre(titre, longueur) : si le titre dépasse longueur caractères, renvoie ses longueur-3 premiers caractères suivis de '...' ; sinon renvoie le titre tel quel.",
+  "verification": "assert tronquer_titre('Bonjour', 7) == 'Bonjour'\nassert tronquer_titre('Bonjour le monde', 10) == 'Bonjour...'\nassert tronquer_titre('abc', 3) == 'abc'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris a_toutes_les_etiquettes(ticket, etiquettes) qui renvoie True si toutes les étiquettes de la liste etiquettes figurent dans ticket['etiquettes'].",
+  "verification": "assert a_toutes_les_etiquettes({'etiquettes': ['bug', 'ui', 'urgent']}, ['bug', 'ui'])\nassert not a_toutes_les_etiquettes({'etiquettes': ['bug', 'ui']}, ['bug', 'api'])\nassert a_toutes_les_etiquettes({'etiquettes': []}, [])"
+ },
+ {
+  "type": "fonction",
+  "demande": "Code escalader_ticket(ticket) qui diminue ticket['priorite'] de 1 (1 étant la priorité la plus haute) sans jamais descendre sous 1, puis renvoie le ticket.",
+  "verification": "assert escalader_ticket({'priorite': 3})['priorite'] == 2\nassert escalader_ticket({'priorite': 1})['priorite'] == 1"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris compter_voyelles(texte) qui renvoie le nombre de voyelles (a, e, i, o, u) du texte, sans tenir compte de la casse.",
+  "verification": "assert compter_voyelles('Bonjour') == 3\nassert compter_voyelles('') == 0\nassert compter_voyelles('AEIOU') == 5\nassert compter_voyelles('rythme') == 1"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris mot_le_plus_long(phrase) qui renvoie le mot le plus long de la phrase (le premier en cas d'égalité), ou une chaîne vide si la phrase est vide.",
+  "verification": "assert mot_le_plus_long('le ticket est ferme') == 'ticket'\nassert mot_le_plus_long('abc def') == 'abc'\nassert mot_le_plus_long('') == ''"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris capitaliser(texte) qui met la première lettre du texte en majuscule et tout le reste en minuscules.",
+  "verification": "assert capitaliser('bONJOUR') == 'Bonjour'\nassert capitaliser('') == ''\nassert capitaliser('a') == 'A'"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction est_vide(texte) li katrje3 True ila kan texte khawi wla fih ghir les espaces",
+  "verification": "assert est_vide('')\nassert est_vide('   ')\nassert not est_vide(' a ')"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb fonction dernier_mot(phrase) li katrje3 akhir kelma f la phrase, wla chaîne vide ila kant la phrase khawya",
+  "verification": "assert dernier_mot('bonjour tout le monde') == 'monde'\nassert dernier_mot('  salut  ') == 'salut'\nassert dernier_mot('') == ''"
+ },
+ {
+  "type": "fonction",
+  "demande": "3tini fonction ajouter_jours(date_iso, n) li katrje3 la date (format 'AAAA-MM-JJ') mora ma tzid n d l'ayam",
+  "verification": "assert ajouter_jours('2026-01-30', 3) == '2026-02-02'\nassert ajouter_jours('2026-12-31', 1) == '2027-01-01'\nassert ajouter_jours('2026-03-10', 0) == '2026-03-10'"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction initiales(nom) li katrje3 les initiales en majuscules dyal koul kelma, par exemple 'sara el idrissi' kaywelli 'SEI'",
+  "verification": "assert initiales('sara el idrissi') == 'SEI'\nassert initiales('ali') == 'A'\nassert initiales('') == ''"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction compter_pairs(nombres) li katrje3 ch7al mn 3adad zawji kayn f la liste",
+  "verification": "assert compter_pairs([1, 2, 3, 4, 6]) == 3\nassert compter_pairs([]) == 0\nassert compter_pairs([-2, 0, 5]) == 2"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris aplatir_listes(listes) qui reçoit une liste de listes et renvoie une seule liste contenant tous les éléments, dans l'ordre.",
+  "verification": "assert aplatir_listes([[1, 2], [3], [], [4, 5]]) == [1, 2, 3, 4, 5]\nassert aplatir_listes([]) == []"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction age_ticket(ticket, jour) li katrje3 l'age dyal ticket b l'ayam (jour - ticket['ouverture'])",
+  "verification": "assert age_ticket({'ouverture': 3}, 10) == 7\nassert age_ticket({'ouverture': 5}, 5) == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris ticket_a_reponse(ticket) qui renvoie True si au moins un commentaire de ticket['commentaires'] a un 'auteur' différent de ticket['demandeur'].",
+  "verification": "assert ticket_a_reponse({'demandeur': 'sara', 'commentaires': [{'auteur': 'sara'}, {'auteur': 'ali'}]})\nassert not ticket_a_reponse({'demandeur': 'sara', 'commentaires': [{'auteur': 'sara'}]})\nassert not ticket_a_reponse({'demandeur': 'sara', 'commentaires': []})"
+ },
+ {
+  "type": "fonction",
+  "demande": "Implémente separer_ouverts_fermes(tickets) qui renvoie un tuple (ouverts, fermes) : les tickets de statut 'ferme' vont dans la seconde liste, tous les autres dans la première, en conservant l'ordre.",
+  "verification": "a = {'statut': 'ouvert'}\nb = {'statut': 'ferme'}\nc = {'statut': 'en_cours'}\nassert separer_ouverts_fermes([a, b, c]) == ([a, c], [b])\nassert separer_ouverts_fermes([]) == ([], [])"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris tickets_avec_mot(tickets, mot) qui renvoie la liste des tickets dont le titre contient mot, sans tenir compte de la casse.",
+  "verification": "a = {'titre': 'Panne WiFi'}\nb = {'titre': 'Imprimante'}\nassert tickets_avec_mot([a, b], 'wifi') == [a]\nassert tickets_avec_mot([a, b], 'xyz') == []"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb fonction temps_restant(ticket, jour) li katrje3 ch7al b9a mn nhar 7ta l'echeance (ticket['echeance'] - jour), wla 0 ila fat l'echeance",
+  "verification": "assert temps_restant({'echeance': 10}, 7) == 3\nassert temps_restant({'echeance': 10}, 12) == 0\nassert temps_restant({'echeance': 10}, 10) == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris avec_statut(ticket, statut) qui renvoie une copie du ticket avec le nouveau statut, sans modifier le ticket d'origine.",
+  "verification": "t = {'id': 1, 'statut': 'ouvert'}\nr = avec_statut(t, 'ferme')\nassert r['statut'] == 'ferme' and r['id'] == 1\nassert t['statut'] == 'ouvert'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris ids_en_double(tickets) qui renvoie la liste triée des identifiants ('id') présents plus d'une fois dans la liste de tickets, chacun une seule fois.",
+  "verification": "assert ids_en_double([{'id': 3}, {'id': 1}, {'id': 3}, {'id': 1}, {'id': 3}, {'id': 2}]) == [1, 3]\nassert ids_en_double([]) == []"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris peut_etre_assigne(ticket, utilisateur) : renvoie True si le ticket n'est pas fermé et que ticket.get('assigne') est vide ou égal à utilisateur.",
+  "verification": "assert peut_etre_assigne({'statut': 'ouvert'}, 'sara')\nassert peut_etre_assigne({'statut': 'ouvert', 'assigne': 'sara'}, 'sara')\nassert not peut_etre_assigne({'statut': 'ouvert', 'assigne': 'ali'}, 'sara')\nassert not peut_etre_assigne({'statut': 'ferme'}, 'sara')"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris est_email_du_domaine(adresse, domaine) qui renvoie True si l'adresse se termine par '@' suivi du domaine, sans tenir compte de la casse.",
+  "verification": "assert est_email_du_domaine('sara@ILIA.ma', 'ilia.ma')\nassert not est_email_du_domaine('sara@x.ilia.ma', 'ilia.ma')\nassert not est_email_du_domaine('sara@ilia.com', 'ilia.ma')"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction compter_mots(texte) li katrje3 ch7al mn kelma f texte (les mots mfarqin b les espaces)",
+  "verification": "assert compter_mots('bonjour tout le monde') == 4\nassert compter_mots('') == 0\nassert compter_mots('  a   b ') == 2"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb fonction supprimer_espaces(texte) li katrje3 texte bla ga3 les espaces (espaces, tabulations w sauts de ligne)",
+  "verification": "assert supprimer_espaces('a b\\tc\\nd') == 'abcd'\nassert supprimer_espaces('') == ''"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris repeter_texte(texte, n, sep) qui renvoie texte répété n fois, séparé par sep (chaîne vide si n vaut 0).",
+  "verification": "assert repeter_texte('ab', 3, '-') == 'ab-ab-ab'\nassert repeter_texte('ab', 0, '-') == ''\nassert repeter_texte('ab', 1, '-') == 'ab'"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction contient_chiffre(texte) li katrje3 True ila kan fih 3la l9el chiffre wa7ed",
+  "verification": "assert contient_chiffre('abc1')\nassert not contient_chiffre('abc')\nassert not contient_chiffre('')"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris compter_lettre(texte, lettre) qui renvoie le nombre d'occurrences de lettre dans texte, sans tenir compte de la casse.",
+  "verification": "assert compter_lettre('Banane', 'n') == 2\nassert compter_lettre('Banane', 'B') == 1\nassert compter_lettre('abc', 'z') == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris extraire_nombres(texte) qui renvoie la liste des entiers positifs présents dans le texte (suites de chiffres), dans l'ordre d'apparition.",
+  "verification": "assert extraire_nombres('a12 b3 45') == [12, 3, 45]\nassert extraire_nombres('rien') == []"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris masquer_numero(numero) qui remplace tous les caractères par '*' sauf les 4 derniers (le numéro est inchangé s'il a 4 caractères ou moins).",
+  "verification": "assert masquer_numero('0612345678') == '******5678'\nassert masquer_numero('1234') == '1234'\nassert masquer_numero('12') == '12'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris est_numerique(texte) qui renvoie True si le texte représente un entier, avec un signe '-' optionnel (pas de décimale, pas de texte vide).",
+  "verification": "assert est_numerique('42')\nassert est_numerique('-7')\nassert not est_numerique('4.5')\nassert not est_numerique('')\nassert not est_numerique('-')\nassert not est_numerique('abc')"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris compter_lignes(texte) qui renvoie le nombre de lignes non vides (une ligne faite uniquement d'espaces est considérée vide).",
+  "verification": "assert compter_lignes('a\\n\\n b\\n   \\nc') == 3\nassert compter_lignes('') == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris remplacer_mots(texte, ancien, nouveau) qui remplace chaque mot entier égal à ancien par nouveau (mots séparés par des espaces, la casse compte).",
+  "verification": "assert remplacer_mots('le chat et le chien', 'le', 'un') == 'un chat et un chien'\nassert remplacer_mots('lent le', 'le', 'x') == 'lent x'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris inverser_mots(phrase) qui renvoie la phrase avec l'ordre des mots inversé (les mots restent inchangés).",
+  "verification": "assert inverser_mots('le ticket est ferme') == 'ferme est ticket le'\nassert inverser_mots('') == ''"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris somme_carres(n) qui renvoie 1² + 2² + ... + n² (0 si n vaut 0).",
+  "verification": "assert somme_carres(3) == 14\nassert somme_carres(0) == 0\nassert somme_carres(1) == 1"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction factorielle(n) li katrje3 n! (la factorielle dyal 0 hiya 1)",
+  "verification": "assert factorielle(5) == 120\nassert factorielle(0) == 1\nassert factorielle(1) == 1"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris est_premier(n) qui renvoie True si n est un nombre premier (False pour 0, 1 et les négatifs).",
+  "verification": "assert est_premier(2) and est_premier(3) and est_premier(13)\nassert not est_premier(0) and not est_premier(1) and not est_premier(-5)\nassert not est_premier(9) and not est_premier(15)"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris pgcd(a, b) qui renvoie le plus grand diviseur commun de deux entiers positifs ou nuls.",
+  "verification": "assert pgcd(12, 18) == 6\nassert pgcd(7, 13) == 1\nassert pgcd(5, 0) == 5"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris fibonacci(n) qui renvoie le n-ième terme de la suite de Fibonacci, avec fibonacci(0) = 0 et fibonacci(1) = 1.",
+  "verification": "assert fibonacci(0) == 0\nassert fibonacci(1) == 1\nassert fibonacci(2) == 1\nassert fibonacci(10) == 55"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris moyenne_mobile(valeurs, k) qui renvoie la liste des moyennes de chaque fenêtre de k valeurs consécutives (liste vide si k dépasse la longueur).",
+  "verification": "assert moyenne_mobile([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]\nassert moyenne_mobile([1, 2], 3) == []\nassert moyenne_mobile([2, 4, 6], 3) == [4.0]"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris mediane(nombres) qui renvoie la médiane d'une liste de nombres (la moyenne des deux valeurs centrales si la longueur est paire), ou None si la liste est vide.",
+  "verification": "assert mediane([3, 1, 2]) == 2\nassert mediane([4, 1, 3, 2]) == 2.5\nassert mediane([]) is None"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris deuxieme_plus_grand(nombres) qui renvoie la deuxième plus grande valeur distincte de la liste, ou None s'il y a moins de deux valeurs distinctes.",
+  "verification": "assert deuxieme_plus_grand([1, 5, 3]) == 3\nassert deuxieme_plus_grand([5, 5, 3]) == 3\nassert deuxieme_plus_grand([4, 4]) is None\nassert deuxieme_plus_grand([]) is None"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris intersection_ordonnee(a, b) qui renvoie les éléments de a présents aussi dans b, dans l'ordre de a et sans répétition.",
+  "verification": "assert intersection_ordonnee([1, 2, 2, 3, 4], [4, 2, 9]) == [2, 4]\nassert intersection_ordonnee([1], [2]) == []"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris compter_positifs(nombres) qui renvoie le nombre d'éléments strictement positifs de la liste.",
+  "verification": "assert compter_positifs([1, -2, 0, 3]) == 2\nassert compter_positifs([]) == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb fonction produit(nombres) li katrje3 l produit dyal koul l a3dad f la liste (1 ila kant la liste khawya)",
+  "verification": "assert produit([2, 3, 4]) == 24\nassert produit([]) == 1\nassert produit([5, 0]) == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction est_trie(liste) li katrje3 True ila kant la liste mrettba men sghir l kbir (les égalités sont permises)",
+  "verification": "assert est_trie([1, 2, 2, 5])\nassert not est_trie([3, 1])\nassert est_trie([])"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris transposer(matrice) qui renvoie la transposée d'une matrice rectangulaire non vide représentée par une liste de listes.",
+  "verification": "assert transposer([[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]]\nassert transposer([[1]]) == [[1]]"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris partitionner_pairs_impairs(nombres) qui renvoie un tuple (pairs, impairs), chaque liste respectant l'ordre d'origine.",
+  "verification": "assert partitionner_pairs_impairs([1, 2, 3, 4, 6]) == ([2, 4, 6], [1, 3])\nassert partitionner_pairs_impairs([]) == ([], [])"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris somme_diagonale(matrice) qui renvoie la somme des éléments de la diagonale principale d'une matrice carrée.",
+  "verification": "assert somme_diagonale([[1, 2], [3, 4]]) == 5\nassert somme_diagonale([[7]]) == 7"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris en_binaire(n) qui renvoie l'écriture binaire d'un entier positif ou nul sous forme de chaîne, sans préfixe (ex. 5 devient '101').",
+  "verification": "assert en_binaire(5) == '101'\nassert en_binaire(0) == '0'\nassert en_binaire(8) == '1000'"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction plus_grand_ecart(nombres) li katrje3 lfar9 bin akbar w asghar 3adad f la liste (0 ila kant la liste khawya)",
+  "verification": "assert plus_grand_ecart([3, 10, 1]) == 9\nassert plus_grand_ecart([]) == 0\nassert plus_grand_ecart([4]) == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris n_premiers_pairs(n) qui renvoie la liste des n premiers entiers pairs positifs ou nuls : [0, 2, 4, ...].",
+  "verification": "assert n_premiers_pairs(3) == [0, 2, 4]\nassert n_premiers_pairs(0) == []"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris indice_du_max(nombres) qui renvoie l'indice de la première occurrence du maximum, ou -1 si la liste est vide.",
+  "verification": "assert indice_du_max([1, 9, 3, 9]) == 1\nassert indice_du_max([]) == -1"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction est_weekend(date_iso) li katrje3 True ila kan nhar sebt wla l7ed (la date au format 'AAAA-MM-JJ')",
+  "verification": "assert est_weekend('2026-11-28')\nassert est_weekend('2026-11-29')\nassert not est_weekend('2026-11-30')"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris jour_de_semaine(date_iso) qui renvoie le nom français du jour ('lundi', 'mardi', ..., 'dimanche') d'une date au format 'AAAA-MM-JJ'.",
+  "verification": "assert jour_de_semaine('2026-11-30') == 'lundi'\nassert jour_de_semaine('2026-11-28') == 'samedi'\nassert jour_de_semaine('2026-12-06') == 'dimanche'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris age_en_annees(naissance, reference) qui renvoie l'âge en années complètes entre deux dates au format 'AAAA-MM-JJ'.",
+  "verification": "assert age_en_annees('2000-05-10', '2026-05-10') == 26\nassert age_en_annees('2000-05-10', '2026-05-09') == 25\nassert age_en_annees('2000-12-31', '2026-01-01') == 25"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris formater_duree(minutes) qui renvoie la durée sous la forme 'XhYY' avec les minutes sur deux chiffres (ex. 125 devient '2h05', 45 devient '0h45').",
+  "verification": "assert formater_duree(125) == '2h05'\nassert formater_duree(45) == '0h45'\nassert formater_duree(60) == '1h00'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris premier_jour_du_mois(date_iso) qui renvoie la date du premier jour du même mois, au format 'AAAA-MM-JJ' (ex. '2026-11-28' devient '2026-11-01').",
+  "verification": "assert premier_jour_du_mois('2026-11-28') == '2026-11-01'\nassert premier_jour_du_mois('2026-01-01') == '2026-01-01'"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris fusionner_dicts(a, b) qui renvoie un nouveau dictionnaire contenant les clés de a et de b (la valeur de b l'emporte en cas de conflit), sans modifier a ni b.",
+  "verification": "a = {'x': 1, 'y': 2}\nb = {'y': 9, 'z': 3}\nassert fusionner_dicts(a, b) == {'x': 1, 'y': 9, 'z': 3}\nassert a == {'x': 1, 'y': 2} and b == {'y': 9, 'z': 3}"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction filtrer_cles(d, cles) li katrje3 dictionnaire jdid fih ghir les clés li kaynin f la liste cles",
+  "verification": "assert filtrer_cles({'a': 1, 'b': 2, 'c': 3}, ['a', 'c', 'z']) == {'a': 1, 'c': 3}\nassert filtrer_cles({}, ['a']) == {}"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris somme_valeurs(d) qui renvoie la somme des valeurs numériques d'un dictionnaire (0 s'il est vide).",
+  "verification": "assert somme_valeurs({'a': 1, 'b': 2.5}) == 3.5\nassert somme_valeurs({}) == 0"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris cle_du_max(d) qui renvoie la clé associée à la plus grande valeur d'un dictionnaire, ou None s'il est vide.",
+  "verification": "assert cle_du_max({'a': 1, 'b': 7, 'c': 3}) == 'b'\nassert cle_du_max({}) is None"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris trier_par_valeur(d) qui renvoie la liste des couples (clé, valeur) triés par valeur décroissante, puis par clé croissante en cas d'égalité.",
+  "verification": "assert trier_par_valeur({'b': 2, 'a': 2, 'c': 5}) == [('c', 5), ('a', 2), ('b', 2)]\nassert trier_par_valeur({}) == []"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris apercu(texte, nb_mots) qui renvoie les nb_mots premiers mots du texte ; si le texte contient plus de mots, ajoute '...' à la fin.",
+  "verification": "assert apercu('un deux trois quatre', 2) == 'un deux...'\nassert apercu('un deux', 2) == 'un deux'\nassert apercu('', 3) == ''"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris jours_du_mois(annee, mois) qui renvoie le nombre de jours du mois (en tenant compte des années bissextiles).",
+  "verification": "assert jours_du_mois(2024, 2) == 29\nassert jours_du_mois(2026, 2) == 28\nassert jours_du_mois(2026, 11) == 30\nassert jours_du_mois(2026, 12) == 31"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb liya fonction entier_ou_none(texte) li katrje3 l'entier ila kan texte yetsawer entier (b signe '-' optionnel), sinon None",
+  "verification": "assert entier_ou_none('12') == 12\nassert entier_ou_none('-3') == -3\nassert entier_ou_none('abc') is None\nassert entier_ou_none('4.5') is None\nassert entier_ou_none('') is None"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris distance_manhattan(p, q) qui renvoie la distance de Manhattan entre deux points 2D donnés sous forme de tuples (x, y).",
+  "verification": "assert distance_manhattan((0, 0), (3, 4)) == 7\nassert distance_manhattan((1, 1), (1, 1)) == 0\nassert distance_manhattan((-1, 2), (2, -2)) == 7"
+ },
+ {
+  "type": "fonction",
+  "demande": "ktb fonction est_sous_ensemble(a, b) li katrje3 True ila koul 3onsor f la liste a kayn f la liste b",
+  "verification": "assert est_sous_ensemble([1, 2], [3, 2, 1])\nassert not est_sous_ensemble([1, 4], [1, 2])\nassert est_sous_ensemble([], [1])"
+ },
+ {
+  "type": "fonction",
+  "demande": "Écris est_carre_parfait(n) qui renvoie True si n est le carré d'un entier (False pour les négatifs).",
+  "verification": "assert est_carre_parfait(16)\nassert est_carre_parfait(0)\nassert not est_carre_parfait(15)\nassert not est_carre_parfait(-4)"
  },
  {
   "type": "tests",
@@ -44,9 +419,405 @@
  },
  {
   "type": "tests",
-  "demande": "Écris les tests de ajouter_etiquette.\n```python\ndef ajouter_etiquette(ticket, etiquette):\n    ticket.setdefault(\"etiquettes\", [])\n    if etiquette not in ticket[\"etiquettes\"]:\n        ticket[\"etiquettes\"].append(etiquette)\n    return ticket\n```",
-  "juste": "def ajouter_etiquette(ticket, etiquette):\n    ticket.setdefault('etiquettes', [])\n    if etiquette not in ticket['etiquettes']:\n        ticket['etiquettes'].append(etiquette)\n    return ticket",
-  "faux": "def ajouter_etiquette(ticket, etiquette):\n    ticket['etiquettes'] = [etiquette]\n    return ticket"
+  "demande": "Écris les tests de est_bissextile.\n```python\ndef est_bissextile(annee):\n    return (annee % 4 == 0 and annee % 100 != 0) or annee % 400 == 0\n```",
+  "juste": "def est_bissextile(annee):\n    return (annee % 4 == 0 and annee % 100 != 0) or annee % 400 == 0",
+  "faux": "def est_bissextile(annee):\n    return annee % 4 == 0"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour clamp.\n```python\ndef clamp(valeur, minimum, maximum):\n    return min(max(valeur, minimum), maximum)\n```",
+  "juste": "def clamp(valeur, minimum, maximum):\n    return min(max(valeur, minimum), maximum)",
+  "faux": "def clamp(valeur, minimum, maximum):\n    return min(valeur, maximum)"
+ },
+ {
+  "type": "tests",
+  "demande": "ktb liya les tests dyal priorite_texte\n```python\ndef priorite_texte(priorite):\n    textes = {1: \"critique\", 2: \"haute\", 3: \"moyenne\", 4: \"basse\"}\n    return textes.get(priorite, \"inconnue\")\n```",
+  "juste": "def priorite_texte(priorite):\n    textes = {1: \"critique\", 2: \"haute\", 3: \"moyenne\", 4: \"basse\"}\n    return textes.get(priorite, \"inconnue\")",
+  "faux": "def priorite_texte(priorite):\n    textes = {1: \"critique\", 2: \"haute\", 3: \"moyenne\", 4: \"basse\"}\n    return textes.get(priorite, \"basse\")"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de titre_valide.\n```python\ndef titre_valide(titre):\n    return 3 <= len(titre.strip()) <= 80\n```",
+  "juste": "def titre_valide(titre):\n    return 3 <= len(titre.strip()) <= 80",
+  "faux": "def titre_valide(titre):\n    return 3 <= len(titre) <= 80"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de retard_en_jours.\n```python\ndef retard_en_jours(echeance, jour):\n    return max(0, jour - echeance)\n```",
+  "juste": "def retard_en_jours(echeance, jour):\n    return max(0, jour - echeance)",
+  "faux": "def retard_en_jours(echeance, jour):\n    return jour - echeance"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pertinents pour peut_fermer.\n```python\ndef peut_fermer(ticket):\n    return ticket.get(\"statut\") == \"en_cours\" and len(ticket.get(\"commentaires\", [])) > 0\n```",
+  "juste": "def peut_fermer(ticket):\n    return ticket.get(\"statut\") == \"en_cours\" and len(ticket.get(\"commentaires\", [])) > 0",
+  "faux": "def peut_fermer(ticket):\n    return ticket.get(\"statut\") == \"en_cours\""
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de extraire_numero.\n```python\ndef extraire_numero(reference):\n    prefixe, _, numero = reference.partition(\"-\")\n    if prefixe != \"TCK\" or not numero.isdigit():\n        return None\n    return int(numero)\n```",
+  "juste": "def extraire_numero(reference):\n    prefixe, _, numero = reference.partition(\"-\")\n    if prefixe != \"TCK\" or not numero.isdigit():\n        return None\n    return int(numero)",
+  "faux": "def extraire_numero(reference):\n    return int(reference.split(\"-\")[1])"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de categorie_age.\n```python\ndef categorie_age(jours):\n    if jours <= 1:\n        return \"recent\"\n    if jours <= 7:\n        return \"semaine\"\n    return \"ancien\"\n```",
+  "juste": "def categorie_age(jours):\n    if jours <= 1:\n        return \"recent\"\n    if jours <= 7:\n        return \"semaine\"\n    return \"ancien\"",
+  "faux": "def categorie_age(jours):\n    if jours < 1:\n        return \"recent\"\n    if jours < 7:\n        return \"semaine\"\n    return \"ancien\""
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de nettoyer_etiquettes.\n```python\ndef nettoyer_etiquettes(etiquettes):\n    resultat = []\n    for e in etiquettes:\n        e = e.strip().lower()\n        if e and e not in resultat:\n            resultat.append(e)\n    return resultat\n```",
+  "juste": "def nettoyer_etiquettes(etiquettes):\n    resultat = []\n    for e in etiquettes:\n        e = e.strip().lower()\n        if e and e not in resultat:\n            resultat.append(e)\n    return resultat",
+  "faux": "def nettoyer_etiquettes(etiquettes):\n    return [e.strip().lower() for e in etiquettes if e.strip()]"
+ },
+ {
+  "type": "tests",
+  "demande": "ktb les tests l somme_chiffres\n```python\ndef somme_chiffres(n):\n    return sum(int(c) for c in str(abs(n)))\n```",
+  "juste": "def somme_chiffres(n):\n    return sum(int(c) for c in str(abs(n)))",
+  "faux": "def somme_chiffres(n):\n    return sum(int(c) for c in str(n))"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de est_anagramme.\n```python\ndef est_anagramme(a, b):\n    return sorted(a.lower().replace(\" \", \"\")) == sorted(b.lower().replace(\" \", \"\"))\n```",
+  "juste": "def est_anagramme(a, b):\n    return sorted(a.lower().replace(\" \", \"\")) == sorted(b.lower().replace(\" \", \"\"))",
+  "faux": "def est_anagramme(a, b):\n    return sorted(a.replace(\" \", \"\")) == sorted(b.replace(\" \", \"\"))"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour ajouter_commentaire.\n```python\ndef ajouter_commentaire(ticket, auteur, texte):\n    ticket.setdefault(\"commentaires\", []).append({\"auteur\": auteur, \"texte\": texte})\n    return ticket\n```",
+  "juste": "def ajouter_commentaire(ticket, auteur, texte):\n    ticket.setdefault(\"commentaires\", []).append({\"auteur\": auteur, \"texte\": texte})\n    return ticket",
+  "faux": "def ajouter_commentaire(ticket, auteur, texte):\n    ticket[\"commentaires\"] = [{\"auteur\": auteur, \"texte\": texte}]\n    return ticket"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de changer_statut.\n```python\ndef changer_statut(ticket, ancien, nouveau):\n    if ticket.get(\"statut\") == ancien:\n        ticket[\"statut\"] = nouveau\n    return ticket\n```",
+  "juste": "def changer_statut(ticket, ancien, nouveau):\n    if ticket.get(\"statut\") == ancien:\n        ticket[\"statut\"] = nouveau\n    return ticket",
+  "faux": "def changer_statut(ticket, ancien, nouveau):\n    ticket[\"statut\"] = nouveau\n    return ticket"
+ },
+ {
+  "type": "tests",
+  "demande": "ktb liya les tests dyal derniers_n\n```python\ndef derniers_n(elements, n):\n    if n <= 0:\n        return []\n    return elements[-n:]\n```",
+  "juste": "def derniers_n(elements, n):\n    if n <= 0:\n        return []\n    return elements[-n:]",
+  "faux": "def derniers_n(elements, n):\n    return elements[-n:]"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de compter_occurrences.\n```python\ndef compter_occurrences(texte, mot):\n    return sum(1 for m in texte.lower().split() if m == mot.lower())\n```",
+  "juste": "def compter_occurrences(texte, mot):\n    return sum(1 for m in texte.lower().split() if m == mot.lower())",
+  "faux": "def compter_occurrences(texte, mot):\n    return texte.count(mot)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de est_heure_ouvrable.\n```python\ndef est_heure_ouvrable(heure):\n    return 9 <= heure < 18\n```",
+  "juste": "def est_heure_ouvrable(heure):\n    return 9 <= heure < 18",
+  "faux": "def est_heure_ouvrable(heure):\n    return 9 <= heure <= 18"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de note_valide.\n```python\ndef note_valide(note):\n    return isinstance(note, int) and not isinstance(note, bool) and 0 <= note <= 5\n```",
+  "juste": "def note_valide(note):\n    return isinstance(note, int) and not isinstance(note, bool) and 0 <= note <= 5",
+  "faux": "def note_valide(note):\n    return 0 <= note <= 5"
+ },
+ {
+  "type": "tests",
+  "demande": "ktb liya les tests dyal est_majeur\n```python\ndef est_majeur(age):\n    return age >= 18\n```",
+  "juste": "def est_majeur(age):\n    return age >= 18",
+  "faux": "def est_majeur(age):\n    return age > 18"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de note_en_mention.\n```python\ndef note_en_mention(note):\n    if note >= 16:\n        return \"tres bien\"\n    if note >= 14:\n        return \"bien\"\n    if note >= 10:\n        return \"passable\"\n    return \"insuffisant\"\n```",
+  "juste": "def note_en_mention(note):\n    if note >= 16:\n        return \"tres bien\"\n    if note >= 14:\n        return \"bien\"\n    if note >= 10:\n        return \"passable\"\n    return \"insuffisant\"",
+  "faux": "def note_en_mention(note):\n    if note >= 16:\n        return \"tres bien\"\n    if note >= 14:\n        return \"bien\"\n    if note > 10:\n        return \"passable\"\n    return \"insuffisant\""
+ },
+ {
+  "type": "tests",
+  "demande": "ktb les tests l prix_ttc\n```python\ndef prix_ttc(ht, taux=0.2):\n    return round(ht * (1 + taux), 2)\n```",
+  "juste": "def prix_ttc(ht, taux=0.2):\n    return round(ht * (1 + taux), 2)",
+  "faux": "def prix_ttc(ht, taux=0.2):\n    return ht * (1 + taux)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour remise.\n```python\ndef remise(prix, pourcentage):\n    pourcentage = min(max(pourcentage, 0), 100)\n    return round(prix * (1 - pourcentage / 100), 2)\n```",
+  "juste": "def remise(prix, pourcentage):\n    pourcentage = min(max(pourcentage, 0), 100)\n    return round(prix * (1 - pourcentage / 100), 2)",
+  "faux": "def remise(prix, pourcentage):\n    return round(prix * (1 - pourcentage / 100), 2)"
+ },
+ {
+  "type": "tests",
+  "demande": "3tini des tests l diviser_securise\n```python\ndef diviser_securise(a, b):\n    if b == 0:\n        return None\n    return a / b\n```",
+  "juste": "def diviser_securise(a, b):\n    if b == 0:\n        return None\n    return a / b",
+  "faux": "def diviser_securise(a, b):\n    if b == 0:\n        return 0\n    return a / b"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de est_dans_intervalle.\n```python\ndef est_dans_intervalle(x, a, b):\n    return a <= x <= b\n```",
+  "juste": "def est_dans_intervalle(x, a, b):\n    return a <= x <= b",
+  "faux": "def est_dans_intervalle(x, a, b):\n    return a < x < b"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de moyenne_ponderee.\n```python\ndef moyenne_ponderee(valeurs, poids):\n    total = sum(poids)\n    if total == 0:\n        return 0\n    return sum(v * p for v, p in zip(valeurs, poids)) / total\n```",
+  "juste": "def moyenne_ponderee(valeurs, poids):\n    total = sum(poids)\n    if total == 0:\n        return 0\n    return sum(v * p for v, p in zip(valeurs, poids)) / total",
+  "faux": "def moyenne_ponderee(valeurs, poids):\n    return sum(v * p for v, p in zip(valeurs, poids)) / sum(poids)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pertinents pour premier_ou_defaut.\n```python\ndef premier_ou_defaut(liste, defaut=None):\n    return liste[0] if liste else defaut\n```",
+  "juste": "def premier_ou_defaut(liste, defaut=None):\n    return liste[0] if liste else defaut",
+  "faux": "def premier_ou_defaut(liste, defaut=None):\n    return liste[0] if liste and liste[0] else defaut"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de compter_mots_longs.\n```python\ndef compter_mots_longs(texte, seuil):\n    return sum(1 for m in texte.split() if len(m) >= seuil)\n```",
+  "juste": "def compter_mots_longs(texte, seuil):\n    return sum(1 for m in texte.split() if len(m) >= seuil)",
+  "faux": "def compter_mots_longs(texte, seuil):\n    return sum(1 for m in texte.split() if len(m) > seuil)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de inverser_casse.\n```python\ndef inverser_casse(texte):\n    return texte.swapcase()\n```",
+  "juste": "def inverser_casse(texte):\n    return texte.swapcase()",
+  "faux": "def inverser_casse(texte):\n    return texte.upper()"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de enlever_doublons_consecutifs.\n```python\ndef enlever_doublons_consecutifs(liste):\n    resultat = []\n    for x in liste:\n        if not resultat or resultat[-1] != x:\n            resultat.append(x)\n    return resultat\n```",
+  "juste": "def enlever_doublons_consecutifs(liste):\n    resultat = []\n    for x in liste:\n        if not resultat or resultat[-1] != x:\n            resultat.append(x)\n    return resultat",
+  "faux": "def enlever_doublons_consecutifs(liste):\n    return list(dict.fromkeys(liste))"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour valeur_ou_zero.\n```python\ndef valeur_ou_zero(d, cle):\n    return d.get(cle, 0)\n```",
+  "juste": "def valeur_ou_zero(d, cle):\n    return d.get(cle, 0)",
+  "faux": "def valeur_ou_zero(d, cle):\n    return d[cle]"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de peut_reouvrir.\n```python\ndef peut_reouvrir(ticket):\n    return ticket.get(\"statut\") == \"ferme\" and ticket.get(\"reouvertures\", 0) < 2\n```",
+  "juste": "def peut_reouvrir(ticket):\n    return ticket.get(\"statut\") == \"ferme\" and ticket.get(\"reouvertures\", 0) < 2",
+  "faux": "def peut_reouvrir(ticket):\n    return ticket.get(\"statut\") == \"ferme\" and ticket.get(\"reouvertures\", 0) <= 2"
+ },
+ {
+  "type": "tests",
+  "demande": "ktb liya les tests dyal trimestre\n```python\ndef trimestre(mois):\n    return (mois - 1) // 3 + 1\n```",
+  "juste": "def trimestre(mois):\n    return (mois - 1) // 3 + 1",
+  "faux": "def trimestre(mois):\n    return mois // 3 + 1"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de plus_petit_non_nul.\n```python\ndef plus_petit_non_nul(nombres):\n    non_nuls = [n for n in nombres if n != 0]\n    return min(non_nuls) if non_nuls else None\n```",
+  "juste": "def plus_petit_non_nul(nombres):\n    non_nuls = [n for n in nombres if n != 0]\n    return min(non_nuls) if non_nuls else None",
+  "faux": "def plus_petit_non_nul(nombres):\n    return min(nombres) if nombres else None"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de pourcentage_evolution.\n```python\ndef pourcentage_evolution(ancien, nouveau):\n    if ancien == 0:\n        return 0\n    return round((nouveau - ancien) / ancien * 100, 1)\n```",
+  "juste": "def pourcentage_evolution(ancien, nouveau):\n    if ancien == 0:\n        return 0\n    return round((nouveau - ancien) / ancien * 100, 1)",
+  "faux": "def pourcentage_evolution(ancien, nouveau):\n    if ancien == 0:\n        return 0\n    return round((nouveau - ancien) / nouveau * 100, 1)"
+ },
+ {
+  "type": "tests",
+  "demande": "ktb les tests dyal est_hexadecimal\n```python\ndef est_hexadecimal(texte):\n    return texte != \"\" and all(c in \"0123456789abcdefABCDEF\" for c in texte)\n```",
+  "juste": "def est_hexadecimal(texte):\n    return texte != \"\" and all(c in \"0123456789abcdefABCDEF\" for c in texte)",
+  "faux": "def est_hexadecimal(texte):\n    return all(c in \"0123456789abcdefABCDEF\" for c in texte)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de position_du_mot.\n```python\ndef position_du_mot(phrase, mot):\n    mots = phrase.split()\n    return mots.index(mot) if mot in mots else -1\n```",
+  "juste": "def position_du_mot(phrase, mot):\n    mots = phrase.split()\n    return mots.index(mot) if mot in mots else -1",
+  "faux": "def position_du_mot(phrase, mot):\n    return phrase.find(mot)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de supprimer_prefixe.\n```python\ndef supprimer_prefixe(texte, prefixe):\n    if texte.startswith(prefixe):\n        return texte[len(prefixe):]\n    return texte\n```",
+  "juste": "def supprimer_prefixe(texte, prefixe):\n    if texte.startswith(prefixe):\n        return texte[len(prefixe):]\n    return texte",
+  "faux": "def supprimer_prefixe(texte, prefixe):\n    return texte.replace(prefixe, \"\")"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour compter_changements_statut.\n```python\ndef compter_changements_statut(historique):\n    return sum(1 for a, b in zip(historique, historique[1:]) if a != b)\n```",
+  "juste": "def compter_changements_statut(historique):\n    return sum(1 for a, b in zip(historique, historique[1:]) if a != b)",
+  "faux": "def compter_changements_statut(historique):\n    return len(set(historique)) - 1"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de valider_priorite_ticket.\n```python\ndef valider_priorite_ticket(ticket):\n    return isinstance(ticket.get(\"priorite\"), int) and 1 <= ticket[\"priorite\"] <= 4\n```",
+  "juste": "def valider_priorite_ticket(ticket):\n    return isinstance(ticket.get(\"priorite\"), int) and 1 <= ticket[\"priorite\"] <= 4",
+  "faux": "def valider_priorite_ticket(ticket):\n    return 1 <= ticket[\"priorite\"] <= 4"
+ },
+ {
+  "type": "tests",
+  "demande": "3tini les tests dyal minutes_vers_hhmm\n```python\ndef minutes_vers_hhmm(minutes):\n    return f\"{minutes // 60:02d}:{minutes % 60:02d}\"\n```",
+  "juste": "def minutes_vers_hhmm(minutes):\n    return f\"{minutes // 60:02d}:{minutes % 60:02d}\"",
+  "faux": "def minutes_vers_hhmm(minutes):\n    return f\"{minutes // 60}:{minutes % 60}\""
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de ajouter_priorite_defaut.\n```python\ndef ajouter_priorite_defaut(ticket):\n    ticket.setdefault(\"priorite\", 3)\n    return ticket\n```",
+  "juste": "def ajouter_priorite_defaut(ticket):\n    ticket.setdefault(\"priorite\", 3)\n    return ticket",
+  "faux": "def ajouter_priorite_defaut(ticket):\n    ticket[\"priorite\"] = 3\n    return ticket"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de extraire_hashtags.\n```python\ndef extraire_hashtags(texte):\n    return [m[1:] for m in texte.split() if m.startswith(\"#\") and len(m) > 1]\n```",
+  "juste": "def extraire_hashtags(texte):\n    return [m[1:] for m in texte.split() if m.startswith(\"#\") and len(m) > 1]",
+  "faux": "def extraire_hashtags(texte):\n    return [m for m in texte.split() if m.startswith(\"#\")]"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de est_anniversaire.\n```python\ndef est_anniversaire(naissance, reference):\n    return naissance[5:] == reference[5:]\n```",
+  "juste": "def est_anniversaire(naissance, reference):\n    return naissance[5:] == reference[5:]",
+  "faux": "def est_anniversaire(naissance, reference):\n    return naissance[5:7] == reference[5:7]"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour ignorer_vides.\n```python\ndef ignorer_vides(valeurs):\n    return [v for v in valeurs if v not in (None, \"\")]\n```",
+  "juste": "def ignorer_vides(valeurs):\n    return [v for v in valeurs if v not in (None, \"\")]",
+  "faux": "def ignorer_vides(valeurs):\n    return [v for v in valeurs if v]"
+ },
+ {
+  "type": "tests",
+  "demande": "ktb liya les tests dyal somme_si\n```python\ndef somme_si(nombres, seuil):\n    return sum(n for n in nombres if n > seuil)\n```",
+  "juste": "def somme_si(nombres, seuil):\n    return sum(n for n in nombres if n > seuil)",
+  "faux": "def somme_si(nombres, seuil):\n    return sum(n for n in nombres if n >= seuil)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de est_ip_valide.\n```python\ndef est_ip_valide(ip):\n    parties = ip.split(\".\")\n    return len(parties) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parties)\n```",
+  "juste": "def est_ip_valide(ip):\n    parties = ip.split(\".\")\n    return len(parties) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parties)",
+  "faux": "def est_ip_valide(ip):\n    return len(ip.split(\".\")) == 4"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de nombre_de_mots_uniques.\n```python\ndef nombre_de_mots_uniques(texte):\n    return len(set(texte.lower().split()))\n```",
+  "juste": "def nombre_de_mots_uniques(texte):\n    return len(set(texte.lower().split()))",
+  "faux": "def nombre_de_mots_uniques(texte):\n    return len(set(texte.split()))"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de tronquer_decimales.\n```python\ndef tronquer_decimales(x, n):\n    facteur = 10 ** n\n    return int(x * facteur) / facteur\n```",
+  "juste": "def tronquer_decimales(x, n):\n    facteur = 10 ** n\n    return int(x * facteur) / facteur",
+  "faux": "def tronquer_decimales(x, n):\n    return round(x, n)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour est_dans_liste_blanche.\n```python\ndef est_dans_liste_blanche(domaine, liste):\n    return domaine.lower() in [d.lower() for d in liste]\n```",
+  "juste": "def est_dans_liste_blanche(domaine, liste):\n    return domaine.lower() in [d.lower() for d in liste]",
+  "faux": "def est_dans_liste_blanche(domaine, liste):\n    return domaine in liste"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de indice_dernier_pair.\n```python\ndef indice_dernier_pair(nombres):\n    for i in range(len(nombres) - 1, -1, -1):\n        if nombres[i] % 2 == 0:\n            return i\n    return -1\n```",
+  "juste": "def indice_dernier_pair(nombres):\n    for i in range(len(nombres) - 1, -1, -1):\n        if nombres[i] % 2 == 0:\n            return i\n    return -1",
+  "faux": "def indice_dernier_pair(nombres):\n    for i in range(len(nombres)):\n        if nombres[i] % 2 == 0:\n            return i\n    return -1"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de completer_zeros.\n```python\ndef completer_zeros(n, largeur):\n    return str(n).zfill(largeur)\n```",
+  "juste": "def completer_zeros(n, largeur):\n    return str(n).zfill(largeur)",
+  "faux": "def completer_zeros(n, largeur):\n    return str(n).rjust(largeur)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de est_symetrique.\n```python\ndef est_symetrique(matrice):\n    n = len(matrice)\n    return all(matrice[i][j] == matrice[j][i] for i in range(n) for j in range(n))\n```",
+  "juste": "def est_symetrique(matrice):\n    n = len(matrice)\n    return all(matrice[i][j] == matrice[j][i] for i in range(n) for j in range(n))",
+  "faux": "def est_symetrique(matrice):\n    return matrice[0] == [ligne[0] for ligne in matrice]"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour cles_manquantes.\n```python\ndef cles_manquantes(ticket, requis):\n    return [c for c in requis if c not in ticket]\n```",
+  "juste": "def cles_manquantes(ticket, requis):\n    return [c for c in requis if c not in ticket]",
+  "faux": "def cles_manquantes(ticket, requis):\n    return [c for c in requis if c in ticket]"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de max_consecutifs.\n```python\ndef max_consecutifs(liste):\n    meilleur = courant = 0\n    precedent = object()\n    for x in liste:\n        courant = courant + 1 if x == precedent else 1\n        meilleur = max(meilleur, courant)\n        precedent = x\n    return meilleur\n```",
+  "juste": "def max_consecutifs(liste):\n    meilleur = courant = 0\n    precedent = object()\n    for x in liste:\n        courant = courant + 1 if x == precedent else 1\n        meilleur = max(meilleur, courant)\n        precedent = x\n    return meilleur",
+  "faux": "def max_consecutifs(liste):\n    return max(liste.count(x) for x in liste) if liste else 0"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de tranche_horaire.\n```python\ndef tranche_horaire(heure):\n    if heure < 12:\n        return \"matin\"\n    if heure < 18:\n        return \"apres-midi\"\n    return \"soir\"\n```",
+  "juste": "def tranche_horaire(heure):\n    if heure < 12:\n        return \"matin\"\n    if heure < 18:\n        return \"apres-midi\"\n    return \"soir\"",
+  "faux": "def tranche_horaire(heure):\n    if heure <= 12:\n        return \"matin\"\n    if heure <= 18:\n        return \"apres-midi\"\n    return \"soir\""
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de nombre_en_euros.\n```python\ndef nombre_en_euros(montant):\n    return f\"{montant:.2f} EUR\"\n```",
+  "juste": "def nombre_en_euros(montant):\n    return f\"{montant:.2f} EUR\"",
+  "faux": "def nombre_en_euros(montant):\n    return f\"{montant} EUR\""
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour somme_liste_imbriquee.\n```python\ndef somme_liste_imbriquee(listes):\n    return sum(sum(sous) for sous in listes)\n```",
+  "juste": "def somme_liste_imbriquee(listes):\n    return sum(sum(sous) for sous in listes)",
+  "faux": "def somme_liste_imbriquee(listes):\n    return sum(sous[0] for sous in listes)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de transition_autorisee.\n```python\nAUTORISEES = {\"ouvert\": {\"en_cours\", \"ferme\"}, \"en_cours\": {\"ouvert\", \"ferme\"}, \"ferme\": set()}\n\ndef transition_autorisee(ancien, nouveau):\n    return nouveau in AUTORISEES.get(ancien, set())\n```",
+  "juste": "AUTORISEES = {\"ouvert\": {\"en_cours\", \"ferme\"}, \"en_cours\": {\"ouvert\", \"ferme\"}, \"ferme\": set()}\n\ndef transition_autorisee(ancien, nouveau):\n    return nouveau in AUTORISEES.get(ancien, set())",
+  "faux": "AUTORISEES = {\"ouvert\": {\"en_cours\", \"ferme\"}, \"en_cours\": {\"ouvert\", \"ferme\"}, \"ferme\": {\"ouvert\"}}\n\ndef transition_autorisee(ancien, nouveau):\n    return nouveau in AUTORISEES.get(ancien, set())"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de nom_complet.\n```python\ndef nom_complet(prenom, nom):\n    return f\"{prenom.strip().capitalize()} {nom.strip().upper()}\"\n```",
+  "juste": "def nom_complet(prenom, nom):\n    return f\"{prenom.strip().capitalize()} {nom.strip().upper()}\"",
+  "faux": "def nom_complet(prenom, nom):\n    return f\"{prenom.capitalize()} {nom.upper()}\""
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour somme_negatifs.\n```python\ndef somme_negatifs(nombres):\n    return sum(n for n in nombres if n < 0)\n```",
+  "juste": "def somme_negatifs(nombres):\n    return sum(n for n in nombres if n < 0)",
+  "faux": "def somme_negatifs(nombres):\n    return sum(abs(n) for n in nombres if n < 0)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de est_chaine_binaire.\n```python\ndef est_chaine_binaire(texte):\n    return texte != \"\" and all(c in \"01\" for c in texte)\n```",
+  "juste": "def est_chaine_binaire(texte):\n    return texte != \"\" and all(c in \"01\" for c in texte)",
+  "faux": "def est_chaine_binaire(texte):\n    return all(c in \"01\" for c in texte)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de longueur_moyenne_mots.\n```python\ndef longueur_moyenne_mots(texte):\n    mots = texte.split()\n    if not mots:\n        return 0\n    return round(sum(len(m) for m in mots) / len(mots), 1)\n```",
+  "juste": "def longueur_moyenne_mots(texte):\n    mots = texte.split()\n    if not mots:\n        return 0\n    return round(sum(len(m) for m in mots) / len(mots), 1)",
+  "faux": "def longueur_moyenne_mots(texte):\n    mots = texte.split(\" \")\n    if not mots:\n        return 0\n    return round(sum(len(m) for m in mots) / len(mots), 1)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de fahrenheit_en_celsius.\n```python\ndef fahrenheit_en_celsius(f):\n    return round((f - 32) * 5 / 9, 1)\n```",
+  "juste": "def fahrenheit_en_celsius(f):\n    return round((f - 32) * 5 / 9, 1)",
+  "faux": "def fahrenheit_en_celsius(f):\n    return round(f - 32 * 5 / 9, 1)"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris des tests pour bornes.\n```python\ndef bornes(nombres):\n    if not nombres:\n        return None\n    return (min(nombres), max(nombres))\n```",
+  "juste": "def bornes(nombres):\n    if not nombres:\n        return None\n    return (min(nombres), max(nombres))",
+  "faux": "def bornes(nombres):\n    return (min(nombres), max(nombres))"
+ },
+ {
+  "type": "tests",
+  "demande": "ktb liya les tests dyal nombre_de_pages\n```python\ndef nombre_de_pages(total, par_page):\n    return -(-total // par_page)\n```",
+  "juste": "def nombre_de_pages(total, par_page):\n    return -(-total // par_page)",
+  "faux": "def nombre_de_pages(total, par_page):\n    return total // par_page"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de page_valide.\n```python\ndef page_valide(page, total_pages):\n    return 1 <= page <= total_pages\n```",
+  "juste": "def page_valide(page, total_pages):\n    return 1 <= page <= total_pages",
+  "faux": "def page_valide(page, total_pages):\n    return 0 <= page <= total_pages"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de acronyme_valide.\n```python\ndef acronyme_valide(texte):\n    return texte.isalpha() and texte.isupper() and 2 <= len(texte) <= 5\n```",
+  "juste": "def acronyme_valide(texte):\n    return texte.isalpha() and texte.isupper() and 2 <= len(texte) <= 5",
+  "faux": "def acronyme_valide(texte):\n    return texte.isupper() and 2 <= len(texte) <= 5"
+ },
+ {
+  "type": "tests",
+  "demande": "Écris les tests de sans_chiffres.\n```python\ndef sans_chiffres(texte):\n    return \"\".join(c for c in texte if not c.isdigit())\n```",
+  "juste": "def sans_chiffres(texte):\n    return \"\".join(c for c in texte if not c.isdigit())",
+  "faux": "def sans_chiffres(texte):\n    return texte.translate(str.maketrans(\"\", \"\", \"012345678\"))"
  },
  {
   "type": "explication",
@@ -58,6 +829,194 @@
  },
  {
   "type": "explication",
-  "demande": "chreh liya chno katdir had la fonction\n```python\ndef dernier_commentaire(ticket):\n    commentaires = ticket.get(\"commentaires\", [])\n    return commentaires[-1] if commentaires else None\n```"
+  "demande": "Explique ce que fait incrementer.\n```python\ndef incrementer(compteurs, cle):\n    compteurs[cle] = compteurs.get(cle, 0) + 1\n    return compteurs\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Peux-tu m'expliquer ce que fait cette fonction ?\n```python\ndef heures_ecoulees(debut, fin):\n    return int((fin - debut).total_seconds() // 3600)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "chreh liya chno katdir had la fonction\n```python\ndef rotation_liste(elements, k):\n    if not elements:\n        return elements\n    k %= len(elements)\n    return elements[k:] + elements[:k]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait mot_de_passe_valide.\n```python\ndef mot_de_passe_valide(mdp):\n    return len(mdp) >= 8 and any(c.isdigit() for c in mdp) and any(c.isupper() for c in mdp)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Décris le comportement de fusionner_etiquettes.\n```python\ndef fusionner_etiquettes(a, b):\n    return a + [e for e in b if e not in a]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait sla_depasse.\n```python\nSLA_HEURES = {1: 4, 2: 24, 3: 72}\n\ndef sla_depasse(ticket, heures_ecoulees):\n    limite = SLA_HEURES.get(ticket[\"priorite\"], 168)\n    return heures_ecoulees > limite\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait indice_premier_pair.\n```python\ndef indice_premier_pair(nombres):\n    return next((i for i, n in enumerate(nombres) if n % 2 == 0), -1)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Que fait la fonction somme_cumulee ?\n```python\ndef somme_cumulee(nombres):\n    total = 0\n    resultat = []\n    for n in nombres:\n        total += n\n        resultat.append(total)\n    return resultat\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait parentheses_equilibrees.\n```python\ndef parentheses_equilibrees(texte):\n    niveau = 0\n    for c in texte:\n        if c == \"(\":\n            niveau += 1\n        elif c == \")\":\n            niveau -= 1\n            if niveau < 0:\n                return False\n    return niveau == 0\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait plus_petit_ecart.\n```python\ndef plus_petit_ecart(nombres):\n    if len(nombres) < 2:\n        return None\n    tries = sorted(nombres)\n    return min(b - a for a, b in zip(tries, tries[1:]))\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait vers_snake_case.\n```python\ndef vers_snake_case(nom):\n    resultat = \"\"\n    for i, c in enumerate(nom):\n        if c.isupper() and i > 0:\n            resultat += \"_\"\n        resultat += c.lower()\n    return resultat\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "fhemni had le code, chno kaydir ?\n```python\ndef nombre_distincts(elements):\n    return len(set(elements))\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "3awnni nfhem chno katdir had la fonction\n```python\ndef inverser_dictionnaire(d):\n    return {valeur: cle for cle, valeur in d.items()}\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait compter_caracteres_alpha.\n```python\ndef compter_caracteres_alpha(texte):\n    return sum(1 for c in texte if c.isalpha())\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Peux-tu m'expliquer ce que fait cette fonction ?\n```python\ndef est_alterne(nombres):\n    return all((a - b) % 2 != 0 for a, b in zip(nombres, nombres[1:]))\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Décris le comportement de depiler.\n```python\ndef depiler(pile):\n    if not pile:\n        return None\n    return pile.pop()\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "chreh liya chno katdir had la fonction\n```python\ndef grouper_par_taille(mots):\n    groupes = {}\n    for m in mots:\n        groupes.setdefault(len(m), []).append(m)\n    return groupes\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait union_triee.\n```python\ndef union_triee(a, b):\n    return sorted(set(a) | set(b))\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Que fait la fonction nettoyer_ligne ?\n```python\ndef nettoyer_ligne(ligne):\n    return ligne.strip().rstrip(\";\")\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait delai_reponse.\n```python\ndef delai_reponse(ticket):\n    if \"premiere_reponse\" not in ticket:\n        return None\n    return ticket[\"premiere_reponse\"] - ticket[\"ouverture\"]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique le fonctionnement de suite_collatz.\n```python\ndef suite_collatz(n):\n    suite = [n]\n    while n != 1:\n        n = n // 2 if n % 2 == 0 else 3 * n + 1\n        suite.append(n)\n    return suite\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait ecart_moyenne.\n```python\ndef ecart_moyenne(nombres):\n    if not nombres:\n        return 0\n    moyenne = sum(nombres) / len(nombres)\n    return sum(abs(n - moyenne) for n in nombres) / len(nombres)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Décris le comportement de normaliser_scores.\n```python\ndef normaliser_scores(scores):\n    bas, haut = min(scores), max(scores)\n    if haut == bas:\n        return [0.0 for _ in scores]\n    return [(s - bas) / (haut - bas) for s in scores]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait chercher_ticket.\n```python\ndef chercher_ticket(tickets, identifiant):\n    return next((t for t in tickets if t[\"id\"] == identifiant), None)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "fhemni had le code, chno kaydir ?\n```python\ndef lire_priorite(valeur):\n    try:\n        return int(valeur)\n    except (TypeError, ValueError):\n        return 3\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait calculer_prime.\n```python\ndef calculer_prime(anciennete):\n    if anciennete < 1:\n        return 0\n    if anciennete < 5:\n        return 100\n    return 300\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Que fait cette fonction ?\n```python\ndef liste_en_chaine(liste):\n    return \", \".join(str(x) for x in liste)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait milieu.\n```python\ndef milieu(liste):\n    if not liste:\n        return None\n    return liste[len(liste) // 2]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait valeur_la_plus_frequente.\n```python\nfrom collections import Counter\n\ndef valeur_la_plus_frequente(liste):\n    if not liste:\n        return None\n    return Counter(liste).most_common(1)[0][0]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait sont_proches.\n```python\ndef sont_proches(a, b, tolerance=0.01):\n    return abs(a - b) <= tolerance\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "3awnni nfhem chno katdir had la fonction\n```python\ndef texte_vers_booleen(texte):\n    return texte.strip().lower() in (\"oui\", \"true\", \"1\", \"yes\")\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Décris le comportement de premier_non_vide.\n```python\ndef premier_non_vide(valeurs):\n    return next((v for v in valeurs if v), None)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait decaler_dates.\n```python\nfrom datetime import date, timedelta\n\ndef decaler_dates(tickets, jours):\n    return [\n        {**t, \"date_ouverture\": (date.fromisoformat(t[\"date_ouverture\"]) + timedelta(days=jours)).isoformat()}\n        for t in tickets\n    ]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait reessayer.\n```python\ndef reessayer(fonction, essais):\n    for i in range(essais):\n        try:\n            return fonction()\n        except Exception:\n            if i == essais - 1:\n                raise\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait generer_id.\n```python\ndef generer_id(prefixe, numero):\n    return f\"{prefixe}-{numero:04d}\"\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait memoriser.\n```python\ndef memoriser(f):\n    cache = {}\n\n    def wrapper(x):\n        if x not in cache:\n            cache[x] = f(x)\n        return cache[x]\n\n    return wrapper\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Que fait la fonction repartir_equitablement ?\n```python\ndef repartir_equitablement(tickets, agents):\n    resultat = {a: [] for a in agents}\n    for i, t in enumerate(tickets):\n        resultat[agents[i % len(agents)]].append(t)\n    return resultat\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait ecarts_successifs.\n```python\ndef ecarts_successifs(nombres):\n    return [b - a for a, b in zip(nombres, nombres[1:])]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait a_trois_consecutifs.\n```python\ndef a_trois_consecutifs(nombres):\n    return any(nombres[i] == nombres[i + 1] == nombres[i + 2] for i in range(len(nombres) - 2))\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait trier_par_longueur.\n```python\ndef trier_par_longueur(mots):\n    return sorted(mots, key=lambda m: (len(m), m))\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Décris le comportement de separer_cle_valeur.\n```python\ndef separer_cle_valeur(ligne):\n    cle, _, valeur = ligne.partition(\"=\")\n    return cle.strip(), valeur.strip()\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait securiser_nom_fichier.\n```python\nimport re\n\ndef securiser_nom_fichier(nom):\n    return re.sub(r\"[^a-zA-Z0-9._-]\", \"_\", nom)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait tickets_par_assigne.\n```python\nfrom collections import defaultdict\n\ndef tickets_par_assigne(tickets):\n    groupes = defaultdict(list)\n    for t in tickets:\n        groupes[t.get(\"assigne\", \"non_assigne\")].append(t)\n    return dict(groupes)\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait somme_alternee.\n```python\ndef somme_alternee(nombres):\n    return sum(n if i % 2 == 0 else -n for i, n in enumerate(nombres))\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "Explique ce que fait statut_le_plus_recent.\n```python\ndef statut_le_plus_recent(historique):\n    if not historique:\n        return None\n    return max(historique, key=lambda h: h[\"date\"])[\"statut\"]\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "chno kadir had la fonction ?\n```python\ndef kayn_doublon(liste):\n    return len(liste) != len(set(liste))\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "chreh liya had le code\n```python\ndef deuxieme(liste):\n    return liste[1] if len(liste) > 1 else None\n```"
+ },
+ {
+  "type": "explication",
+  "demande": "fhemni chno katdir had la fonction\n```python\ndef est_multiple(n, k):\n    return k != 0 and n % k == 0\n```"
  }
 ]
