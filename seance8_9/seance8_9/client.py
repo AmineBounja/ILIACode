@@ -1,40 +1,40 @@
-"""Client minimal pour le serveur vLLM (API compatible OpenAI).
-
-    from client import demander
-    texte, arrete = demander("Écris les tests de verifier_ticket.", "tests")
-
-arrete = True  -> le modèle s'est arrêté seul (finish_reason == "stop")
-arrete = False -> coupé à MAX_TOKENS
-Le nom du modèle servi se règle avec le paramètre `modele` ou la variable
-d'environnement MODELE_ILIACODE ("moteur" par défaut ; "iliacode" = adaptateur).
-"""
+import json
 import os
+import re
+import urllib.request
+from pathlib import Path
 
-import requests
-
-URL = os.environ.get("URL_ILIACODE", "http://127.0.0.1:8000/v1")
-MODELE_PAR_DEFAUT = os.environ.get("MODELE_ILIACODE", "moteur")
-MAX_TOKENS = 400
-STOP_IDS = [151645]          # <|im_end|> (sans effet si le modèle ne l'émet pas)
-
-
-def _entetes():
-    return {"Authorization": "Bearer " + os.environ.get("CLE_ILIACODE", "")}
+ADRESSE = "http://127.0.0.1:8000"
+FIN = 151645
+LEXIQUE = set(Path(__file__).with_name("lexique.txt").read_text(encoding="utf-8").split())
 
 
-def demander(demande, genre="", modele=None, max_tokens=MAX_TOKENS):
-    """Envoie `demande` au modèle ; renvoie (texte, arrete)."""
-    corps = {
-        "model": modele or MODELE_PAR_DEFAUT,
-        "messages": [{"role": "user", "content": demande}],
-        "temperature": 0,
-        "max_tokens": max_tokens,
-        "skip_special_tokens": False,     # on veut VOIR les tokens parasites
-        "stop_token_ids": STOP_IDS,
-    }
-    r = requests.post(URL + "/chat/completions", json=corps,
-                      headers=_entetes(), timeout=300)
-    if r.status_code != 200:
-        raise RuntimeError(f"vLLM {r.status_code} : {r.text[:300]}")
-    choix = r.json()["choices"][0]
+def lire_reglages(chemin="reglages.json"):
+    with open(chemin, encoding="utf-8") as fichier:
+        return json.load(fichier)
+
+
+def plier(mot):
+    return mot
+
+
+def canonicaliser(texte):
+    return texte
+
+
+def demander(texte, type_demande, modele="moteur", n_max=400):
+    reglage = lire_reglages()[type_demande]
+    corps = {"model": modele,
+            "messages": [{"role": "user", "content": canonicaliser(texte)}],
+            "max_tokens": n_max,
+            "temperature": reglage["temperature"],
+            "top_p": reglage["p_noyau"],
+            "seed": 0,
+            "stop_token_ids": [FIN]}
+    requete = urllib.request.Request(
+            ADRESSE + "/v1/chat/completions", data=json.dumps(corps).encode("utf-8"),
+            headers={"Content-Type": "application/json",
+            "Authorization": "Bearer " + os.environ["CLE_ILIACODE"]})
+    with urllib.request.urlopen(requete, timeout=300) as reponse:
+        choix = json.loads(reponse.read())["choices"][0]
     return choix["message"]["content"], choix["finish_reason"] == "stop"

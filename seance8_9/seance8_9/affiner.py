@@ -8,6 +8,10 @@ Changements par rapport à la version r=8 / q_proj+v_proj / 2 époques :
   - perte calculée seulement sur la réponse (la demande est masquée)
   - fin de séquence apprise : <|im_end|> puis <|endoftext|> si le modèle
     de base n'a pas <|im_end|> comme EOS (corrige « SANS ARRÊT »)
+  - un exemple trop long pour LONGUEUR_MAX est écarté (jamais tronqué : une
+    réponse coupée perdrait son <|im_end|> et réapprendrait à ne pas s'arrêter)
+  - cache désactivé pendant l'entraînement (gradient checkpointing), suivi de
+    la perte toutes les 50 mises à jour
 """
 import json
 import math
@@ -63,7 +67,13 @@ def encoder(p):
     return ids, labels
 
 
-exemples = [encoder(p) for p in paires]
+exemples = []
+for p in paires:
+    ids, labels = encoder(p)
+    if len(ids) < LONGUEUR_MAX:           # sinon la réponse serait coupée
+        exemples.append((ids, labels))
+print(f"{len(exemples)} exemples sur {len(paires)} "
+      f"(longueur max {max(len(x[0]) for x in exemples)} tokens)")
 
 
 def lot(indices):
@@ -83,6 +93,7 @@ def lot(indices):
 bf16 = torch.cuda.is_bf16_supported()
 dtype = torch.bfloat16 if bf16 else torch.float16
 modele = AutoModelForCausalLM.from_pretrained(modele_dir, dtype=dtype).cuda()
+modele.config.use_cache = False
 modele.gradient_checkpointing_enable()
 modele.enable_input_require_grads()
 
@@ -115,6 +126,7 @@ def facteur_lr(pas):
 scaler = torch.amp.GradScaler("cuda", enabled=not bf16)
 modele.train()
 pas = 0
+recente = []
 for epoque in range(1, EPOQUES + 1):
     ordre = list(range(len(exemples)))
     random.shuffle(ordre)
@@ -126,6 +138,7 @@ for epoque in range(1, EPOQUES + 1):
                            labels=labels).loss
         scaler.scale(perte / ACCUMULATION).backward()
         somme += perte.item()
+        recente.append(perte.item())
         nb += 1
         if nb % ACCUMULATION == 0:
             scaler.unscale_(opt)
@@ -136,6 +149,9 @@ for epoque in range(1, EPOQUES + 1):
             scaler.update()
             opt.zero_grad(set_to_none=True)
             pas += 1
+            if pas % 50 == 0:
+                print(f"  mise à jour {pas}/{pas_total}, perte récente "
+                      f"{sum(recente[-100:]) / len(recente[-100:]):.3f}", flush=True)
     print(f"époque {epoque}, perte moyenne {somme / nb:.3f}")
 
 modele.save_pretrained(sortie)
