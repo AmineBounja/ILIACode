@@ -1,3 +1,14 @@
+"""Affinage LoRA de Qwen2.5-Coder-7B (base ou Instruct).
+
+Usage : python affiner.py <dossier_modele> <dossier_adaptateur> [epoques]
+
+Changements par rapport à la version r=8 / q_proj+v_proj / 2 époques :
+  - LoRA r=16 sur toutes les couches linéaires (attention + MLP)
+  - 3 époques, lr 2e-4, scheduler cosine avec warmup
+  - perte calculée seulement sur la réponse (la demande est masquée)
+  - fin de séquence apprise : <|im_end|> puis <|endoftext|> si le modèle
+    de base n'a pas <|im_end|> comme EOS (corrige « SANS ARRÊT »)
+"""
 import json
 import math
 import random
@@ -5,133 +16,127 @@ import sys
 
 import torch
 from peft import LoraConfig, get_peft_model
-from transformers import AutoModelForCausalLM, AutoTokenizer, get_cosine_schedule_with_warmup
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
-MOTEUR, SORTIE = sys.argv[1], sys.argv[2]
+# ---------------------------------------------------------------- réglages
+RANG = 16                 # vLLM accepte 16 par défaut ; pour 32 : --max-lora-rank 32
+ALPHA = 2 * RANG
+DROPOUT = 0.05
+CIBLES = ["q_proj", "k_proj", "v_proj", "o_proj",
+          "gate_proj", "up_proj", "down_proj"]
+LR = 2e-4
+EPOQUES = 3
+TAILLE_LOT = 4
+ACCUMULATION = 2          # lot effectif = 8
+LONGUEUR_MAX = 1024
+GRAINE = 0
 
-# --- Réglages -------------------------------------------------------------
-EPOQUES = 2          # 2 passes suffisent pour apprendre le format et l'arrêt
-LOT = 8              # 8 exemples par mise à jour (accumulation du gradient)
-LR = 2e-4            # avec LoRA et un lot de 8, planning cosinus + échauffement
-ECHAUFFEMENT = 0.05  # 5 % des mises à jour pour monter le taux d'apprentissage
-RANG, ALPHA = 16, 32
-MELANGE_CODE = 0.25  # part de code « brut » rejouée pour protéger la perplexité
-MAX_EXPLICATION = 300  # même limite que maison() dans mesurer.py
+modele_dir = sys.argv[1]
+sortie = sys.argv[2]
+if len(sys.argv) > 3:
+    EPOQUES = int(sys.argv[3])
 
+random.seed(GRAINE)
+torch.manual_seed(GRAINE)
 
-def couper(texte, n=MAX_EXPLICATION):
-    """Garde les phrases entières qui tiennent dans n caractères."""
-    texte = texte.strip()
-    if len(texte) <= n:
-        return texte
-    debut = texte[:n]
-    fin = max(debut.rfind(". "), debut.rfind(".\n"))
-    if debut.endswith("."):
-        fin = max(fin, len(debut) - 1)
-    return debut[:fin + 1].strip() if fin > 40 else None
+# ---------------------------------------------------------------- données
+tok = AutoTokenizer.from_pretrained(modele_dir)
+if tok.pad_token is None:
+    tok.pad_token = "<|endoftext|>"
 
+FIN_TOUR = "<|im_end|>"
+# Base : eos = <|endoftext|> ; Instruct : eos = <|im_end|> (pas de doublon)
+FIN_EXTRA = "" if tok.eos_token == FIN_TOUR else tok.eos_token
 
-def maison(type_demande, reponse):
-    """Copie de maison() de mesurer.py : on n'entraîne que sur la manière maison."""
-    reponse = reponse.strip()
-    if type_demande == "explication":
-        return "```" not in reponse and len(reponse) <= MAX_EXPLICATION
-    return reponse.startswith("```python") and reponse.endswith("```") and reponse.count("```") == 2
-
-
-def charger_paires():
-    paires = json.load(open("paires.json", encoding="utf-8"))
-    propres = []
-    for p in paires:
-        if p["type"] == "explication":
-            p = {**p, "reponse": couper(p["reponse"])}
-            if p["reponse"] is None:
-                continue
-        if maison(p["type"], p["reponse"]):
-            propres.append(p)
-    print(f"paires gardées {len(propres)} / {len(paires)}")
-    return propres
+paires = json.load(open("paires.json", encoding="utf-8"))
 
 
-def blocs_de_code(paires, tokeniseur, taille=512):
-    """Petits « modules » de code brut (sans gabarit de conversation), pour la perplexité."""
-    fonctions = [p["reponse"].strip().removeprefix("```python").removesuffix("```").strip()
-                 for p in paires if p["type"] == "fonction"]
-    random.shuffle(fonctions)
-    blocs, courant = [], []
-    for f in fonctions:
-        courant.append(f)
-        ids = tokeniseur("\n\n\n".join(courant))["input_ids"]
-        if len(ids) >= taille:
-            blocs.append(ids[:taille])
-            courant = []
-    return blocs
+def encoder(p):
+    demande = tok.apply_chat_template(
+        [{"role": "user", "content": p["demande"]}],
+        tokenize=False, add_generation_prompt=True)
+    reponse = p["reponse"] + FIN_TOUR + FIN_EXTRA
+    ids_demande = tok(demande, add_special_tokens=False).input_ids
+    ids_reponse = tok(reponse, add_special_tokens=False).input_ids
+    ids = (ids_demande + ids_reponse)[:LONGUEUR_MAX]
+    labels = ([-100] * len(ids_demande) + ids_reponse)[:LONGUEUR_MAX]
+    return ids, labels
 
 
-tokeniseur = AutoTokenizer.from_pretrained(MOTEUR)
-moteur = AutoModelForCausalLM.from_pretrained(MOTEUR, torch_dtype=torch.bfloat16, device_map="cuda")
-moteur.gradient_checkpointing_enable()
-moteur.enable_input_require_grads()
-
-moteur = get_peft_model(moteur, LoraConfig(
-    r=RANG,
-    lora_alpha=ALPHA,
-    lora_dropout=0.05,
-    target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-    task_type="CAUSAL_LM"
-))
-entraines = [p for p in moteur.parameters() if p.requires_grad]
-for p in entraines:
-    p.data = p.data.float()
-print("paramètres entraînés", sum(p.numel() for p in entraines))
+exemples = [encoder(p) for p in paires]
 
 
-def exemple(paire):
-    demande = tokeniseur.apply_chat_template(
-        [{"role": "user", "content": paire["demande"]}], tokenize=False, add_generation_prompt=True)
-    ids_demande = tokeniseur(demande)["input_ids"]
-    # Réponse tokenisée à part : aucun jeton ne peut fusionner avec le "\n" de la demande,
-    # comme au moment de la génération. <|im_end|> reste dans les cibles : c'est l'arrêt.
-    ids_reponse = tokeniseur(paire["reponse"] + "<|im_end|>")["input_ids"]
-    ids = ids_demande + ids_reponse
-    cibles = [-100] * len(ids_demande) + ids_reponse
-    return torch.tensor([ids]).cuda(), torch.tensor([cibles]).cuda()
+def lot(indices):
+    plus_long = max(len(exemples[i][0]) for i in indices)
+    ids, labels, masque = [], [], []
+    for i in indices:
+        x, y = exemples[i]
+        pad = plus_long - len(x)
+        ids.append(x + [tok.pad_token_id] * pad)
+        labels.append(y + [-100] * pad)
+        masque.append([1] * len(x) + [0] * pad)
+    return (torch.tensor(ids).cuda(), torch.tensor(labels).cuda(),
+            torch.tensor(masque).cuda())
 
 
-random.seed(0)
-torch.manual_seed(0)
-paires = charger_paires()
-code_brut = blocs_de_code(paires, tokeniseur)
-n_code = int(len(paires) * MELANGE_CODE / 8)  # blocs de 512 jetons, beaucoup plus longs qu'une paire
-n_code = min(n_code, len(code_brut))
-print("blocs de code brut par époque", n_code)
+# ---------------------------------------------------------------- modèle
+bf16 = torch.cuda.is_bf16_supported()
+dtype = torch.bfloat16 if bf16 else torch.float16
+modele = AutoModelForCausalLM.from_pretrained(modele_dir, dtype=dtype).cuda()
+modele.gradient_checkpointing_enable()
+modele.enable_input_require_grads()
 
-par_epoque = len(paires) + n_code
-etapes = EPOQUES * math.ceil(par_epoque / LOT)
-adam = torch.optim.AdamW(entraines, lr=LR, weight_decay=0.0)
-planning = get_cosine_schedule_with_warmup(adam, int(ECHAUFFEMENT * etapes), etapes)
+config = LoraConfig(r=RANG, lora_alpha=ALPHA, lora_dropout=DROPOUT,
+                    target_modules=CIBLES, task_type="CAUSAL_LM")
+modele = get_peft_model(modele, config)
+for p in modele.parameters():          # adaptateur en float32 (stabilité)
+    if p.requires_grad:
+        p.data = p.data.float()
 
-for epoque in range(EPOQUES):
-    sequence = [("paire", p) for p in paires] + [("code", b) for b in random.sample(code_brut, n_code)]
-    random.shuffle(sequence)
-    pertes = []
-    for k, (genre, x) in enumerate(sequence):
-        if genre == "paire":
-            ids, cibles = exemple(x)
-        else:
-            ids = torch.tensor([x]).cuda()
-            cibles = ids
-        perte = moteur(input_ids=ids, labels=cibles).loss
-        (perte / LOT).backward()
-        pertes.append(perte.item())
-        if (k + 1) % LOT == 0 or k + 1 == len(sequence):
-            torch.nn.utils.clip_grad_norm_(entraines, 1.0)
-            adam.step()
-            planning.step()
-            adam.zero_grad()
-    print(f"époque {epoque + 1}, perte moyenne {sum(pertes) / len(pertes):.3f}")
+n_train = sum(p.numel() for p in modele.parameters() if p.requires_grad)
+print("paramètres entraînés", n_train)
 
-for p in entraines:
-    p.data = p.data.to(torch.float16)
-moteur.save_pretrained(SORTIE)
-print("adaptateur enregistré dans le dossier", SORTIE)
+# ---------------------------------------------------------------- entraînement
+params = [p for p in modele.parameters() if p.requires_grad]
+opt = torch.optim.AdamW(params, lr=LR, weight_decay=0.0)
+
+lots_par_epoque = math.ceil(len(exemples) / TAILLE_LOT)
+pas_total = max(1, EPOQUES * lots_par_epoque // ACCUMULATION)
+pas_warmup = max(1, int(0.05 * pas_total))
+
+
+def facteur_lr(pas):
+    if pas < pas_warmup:
+        return (pas + 1) / pas_warmup
+    t = (pas - pas_warmup) / max(1, pas_total - pas_warmup)
+    return 0.5 * (1 + math.cos(math.pi * t))
+
+
+scaler = torch.amp.GradScaler("cuda", enabled=not bf16)
+modele.train()
+pas = 0
+for epoque in range(1, EPOQUES + 1):
+    ordre = list(range(len(exemples)))
+    random.shuffle(ordre)
+    somme, nb = 0.0, 0
+    for k in range(0, len(ordre), TAILLE_LOT):
+        ids, labels, masque = lot(ordre[k:k + TAILLE_LOT])
+        with torch.autocast("cuda", dtype=dtype):
+            perte = modele(input_ids=ids, attention_mask=masque,
+                           labels=labels).loss
+        scaler.scale(perte / ACCUMULATION).backward()
+        somme += perte.item()
+        nb += 1
+        if nb % ACCUMULATION == 0:
+            scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(params, 1.0)
+            for g in opt.param_groups:
+                g["lr"] = LR * facteur_lr(pas)
+            scaler.step(opt)
+            scaler.update()
+            opt.zero_grad(set_to_none=True)
+            pas += 1
+    print(f"époque {epoque}, perte moyenne {somme / nb:.3f}")
+
+modele.save_pretrained(sortie)
+print("adaptateur enregistré dans le dossier", sortie)
